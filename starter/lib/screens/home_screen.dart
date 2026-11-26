@@ -55,6 +55,15 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  // NEW: replaces an edited entry (found by id) and saves
+  void _updateEntry(Entry updated) {
+    setState(() {
+      final i = _entries.indexWhere((e) => e.id == updated.id);
+      if (i != -1) _entries[i] = updated;
+    });
+    saveEntries(_entries);
+  }
+
   // Track B, Step 3: the feed with two different empty states
   Widget _buildFeed() {
     final entries = _filteredEntries;
@@ -152,7 +161,6 @@ class _HomeScreenState extends State<HomeScreen> {
             setState(() => _entries.removeAt(_entries.indexOf(entry)));
             saveEntries(_entries);
           },
-          // NEW: onTap opens the detail screen
           child: EntryCard(
             entry: entry,
             searchQuery: _searchQuery,
@@ -160,7 +168,10 @@ class _HomeScreenState extends State<HomeScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => EntryDetailScreen(entry: entry),
+                  builder: (_) => EntryDetailScreen(
+                    entry: entry,
+                    onEdited: _updateEntry, // NEW
+                  ),
                 ),
               );
             },
@@ -175,6 +186,19 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Memory Cards'),
+        // NEW: button that opens the settings (reminder) screen
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: 'Settings',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const SettingsScreen()),
+              );
+            },
+          ),
+        ],
       ),
       body: Column(
         children: [
